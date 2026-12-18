@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="{{ language }}" dir="{{ 'rtl' if language == 'ur' else 'ltr' }}">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ title }}</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 15mm;
+    }
+    body {
+      font-family: {{ "'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif" if language == "ur" else "'Inter', 'Segoe UI', Arial, sans-serif" }};
+      color: #14213D;
+      font-size: {{ "13px" if language == "ur" else "12px" }};
+      line-height: {{ "2.0" if language == "ur" else "1.55" }};
+      direction: {{ "rtl" if language == "ur" else "ltr" }};
+      unicode-bidi: plaintext;
+    }
+    .header {
+      border-bottom: 3px solid #2563EB;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .header h1 {
+      margin: 0 0 4px 0;
+      font-size: 20px;
+      color: #14213D;
+    }
+    .meta {
+      color: #475569;
+      font-size: 11px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      background: #E0F2FE;
+      color: #0369A1;
+      margin-inline-end: 6px;
+    }
+    .badge-major { background: #CCFBF1; color: #0F766E; }
+    .badge-minor { background: #F1F5F9; color: #475569; }
+    .section {
+      margin-bottom: 18px;
+      page-break-inside: avoid;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #14213D;
+      border-inline-start: 4px solid #14B8A6;
+      padding-inline-start: 8px;
+      margin: 14px 0 8px 0;
+    }
+    .card {
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #F8FAFC;
+      page-break-inside: avoid;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 11px;
+    }
+    th, td {
+      border: 1px solid #CBD5E1;
+      padding: 6px 8px;
+      text-align: {{ "right" if language == "ur" else "left" }};
+      vertical-align: top;
+    }
+    th {
+      background: #14213D;
+      color: #FFFFFF;
+    }
+    ul {
+      margin: 4px 0;
+      padding-inline-start: 20px;
+    }
+    .bidi {
+      unicode-bidi: plaintext;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>{{ title }}</h1>
+    <div class="meta">
+      <span class="bidi">{{ course_title or filename }}</span>
+      {% if course_code %} | <span class="badge">{{ course_code }}</span>{% endif %}
+      | {{ labels.generated_by }}
+    </div>
+  </div>
+
+  {% if section_type in ("analysis", "complete") %}
+    <div class="section">
+      <div class="section-title">{{ labels.course_overview }}</div>
+      {% if description %}<p class="bidi">{{ description }}</p>{% endif %}
+      {% if objectives %}
+        <strong>{{ labels.objectives }}:</strong>
+        <ul>{% for obj in objectives %}<li class="bidi">{{ obj }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if outcomes %}
+        <strong>{{ labels.outcomes }}:</strong>
+        <ul>{% for out in outcomes %}<li class="bidi">{{ out }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+
+    <div class="section">
+      <div class="section-title">{{ labels.chapters_topics }}</div>
+      {% for ch in chapters %}
+        <div class="card">
+          <strong>{{ ch.title }}</strong>
+          {% if ch.description %}<div class="meta bidi">{{ ch.description }}</div>{% endif %}
+          <table>
+            <thead>
+              <tr>
+                <th>{{ labels.topic }}</th>
+                <th>{{ labels.importance }}</th>
+                <th>{{ labels.difficulty }}</th>
+                <th>{{ labels.reason }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for t in ch.topics %}
+              <tr>
+                <td class="bidi">
+                  <strong>{{ t.title }}</strong>
+                  {% if t.subtopics %}
+                    <div class="meta">{{ t.subtopics | join(" • ") }}</div>
+                  {% endif %}
+                </td>
+                <td><span class="badge {{ 'badge-major' if t.importance_level == 'major' else 'badge-minor' }}">{{ t.importance_level }}</span></td>
+                <td>{{ t.difficulty }}</td>
+                <td class="bidi">{{ t.importance_reason }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if references %}
+    <div class="section">
+      <div class="section-title">{{ labels.references }}</div>
+      <ul>{% for ref in references %}<li class="bidi">{{ ref }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+  {% endif %}
+
+  {% if section_type in ("summaries", "complete") %}
+    <div class="section">
+      <div class="section-title">{{ labels.summaries }}</div>
+      {% if overall_summary %}
+        <div class="card">
+          <strong>{{ labels.overall_summary }}</strong>
+          <p class="bidi">{{ overall_summary }}</p>
+        </div>
+      {% endif %}
+      {% for t in flat_topics %}
+        {% if t.summary or t.simple_explanation %}
+        <div class="card">
+          <strong class="bidi">{{ t.title }}</strong>
+          {% if t.summary %}<p class="bidi">{{ t.summary }}</p>{% endif %}
+          {% if t.simple_explanation %}
+            <p class="bidi"><em>{{ labels.simple_explanation }}:</em> {{ t.simple_explanation }}</p>
+          {% endif %}
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if section_type in ("questions", "complete") %}
+    <div class="section">
+      <div class="section-title">{{ labels.questions }}</div>
+      {% for q in questions %}
+        <div class="card">
+          <div>
+            <span class="badge">{{ q.question_type | upper }}</span>
+            <span class="badge">{{ q.difficulty }}</span>
+          </div>
+          <p class="bidi"><strong>{{ loop.index }}. {{ q.question_text }}</strong></p>
+          {% if q.options %}
+            <ul>
+              {% for opt in q.options %}<li class="bidi">{{ opt }}</li>{% endfor %}
+            </ul>
+          {% endif %}
+          <p class="bidi"><strong>{{ labels.answer }}:</strong> {{ q.correct_answer }}</p>
+          {% if q.explanation %}<p class="meta bidi"><strong>{{ labels.explanation }}:</strong> {{ q.explanation }}</p>{% endif %}
+        </div>
+      {% else %}
+        <p>{{ labels.no_questions }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if section_type in ("study_plan", "complete") and study_plan %}
+    <div class="section">
+      <div class="section-title">{{ labels.study_plan }}</div>
+      <div class="card">
+        <div><strong>{{ labels.exam_date }}:</strong> {{ study_plan.exam_date }} | <strong>{{ labels.daily_hours }}:</strong> {{ study_plan.daily_hours }}h</div>
+        <p class="bidi">{{ study_plan.advisory }}</p>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>{{ labels.day }}</th>
+            <th>{{ labels.date }}</th>
+            <th>{{ labels.sessions }}</th>
+            <th>{{ labels.hours }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in study_plan.days %}
+          <tr>
+            <td>{{ d.day_number }}</td>
+            <td>{{ d.date }}</td>
+            <td class="bidi">
+              {% for s in d.sessions %}
+                <div>• {{ s.title }} ({{ s.hours }}h)</div>
+              {% endfor %}
+            </td>
+            <td>{{ d.total_hours }}h</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</body>
+</html>

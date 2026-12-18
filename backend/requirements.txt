@@ -1,0 +1,31 @@
+# Core Web API & Settings
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.32.0,<1.0.0
+python-multipart>=0.0.12,<1.0.0
+pydantic>=2.9.0,<3.0.0
+pydantic-settings>=2.6.0,<3.0.0
+
+# Database
+sqlalchemy>=2.0.36,<3.0.0
+psycopg[binary]>=3.2.0,<4.0.0
+
+# Document Processing & OCR
+pypdf>=5.0.0,<8.0.0
+pdfplumber>=0.11.4,<1.0.0
+pypdfium2>=4.30.0,<6.0.0
+python-docx>=1.1.2,<2.0.0
+pytesseract>=0.3.13,<1.0.0
+pillow>=11.0.0,<14.0.0
+langdetect>=1.0.9,<2.0.0
+
+# OpenRouter AI HTTP Client & Retries
+httpx>=0.28.0,<1.0.0
+tenacity>=9.0.0,<10.0.0
+
+# Report Generation
+jinja2>=3.1.4,<4.0.0
+weasyprint>=63.0; sys_platform != "win32"
+
+# Testing
+pytest>=8.3.0,<9.0.0
+reportlab>=4.2.0,<5.0.0

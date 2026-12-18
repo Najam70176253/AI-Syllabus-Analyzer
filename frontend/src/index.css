@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+  }
+
+  html[dir="rtl"] body {
+    font-family: "Noto Naskh Arabic", "Noto Nastaliq Urdu", "Inter", sans-serif;
+  }
+}
+
+.urdu-text {
+  font-family: "Noto Naskh Arabic", "Noto Nastaliq Urdu", "Segoe UI", Tahoma, sans-serif;
+  direction: rtl;
+  unicode-bidi: plaintext;
+  line-height: 2;
+}
+
+.card-surface {
+  @apply bg-white dark:bg-[#1C2B45] rounded-xl border border-slate-200/80 dark:border-slate-700/60 shadow-sm transition-colors duration-150;
+}
