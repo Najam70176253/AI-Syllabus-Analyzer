@@ -58,8 +58,6 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         const savedId = Number(localStorage.getItem("asa_active_syllabus_id"));
         const target = items.find((i) => i.id === savedId) || items[0];
         await selectSyllabus(target.id);
-      } else {
-        setActiveSyllabus(null);
       }
     } catch (err) {
       setError(extractErrorMessage(err));
