@@ -72,16 +72,17 @@ To include the live OpenRouter API smoke test, set `OPENROUTER_API_KEY` in your 
 
 ---
 
-## Free-Tier Deployment Guide
+## Vercel Deployment (Single Project)
 
-1. **Database (PostgreSQL):** Create a free database on [Neon](https://neon.tech) or [Supabase](https://supabase.com) and copy the connection string (`DATABASE_URL`).
-2. **Backend (Render or Hugging Face Spaces Docker):**
-   - Deploy `backend/Dockerfile` (or use `render.yaml` on Render).
-   - Set environment variables: `OPENROUTER_API_KEY`, `DATABASE_URL`, and `CORS_ORIGINS` (your Vercel URL).
-3. **Frontend (Vercel):**
-   - Import the `frontend` folder into [Vercel](https://vercel.com).
-   - Set `VITE_API_URL` to your deployed backend URL (e.g., `https://your-api.onrender.com`).
-   - `frontend/vercel.json` handles client-side SPA routing.
+The React frontend and FastAPI backend are deployed together in **one Vercel project** using Vercel Services.
+
+1. Import this repository into Vercel.
+2. Set the Vercel project's **Root Directory** to the repository root (`.`), not `frontend/`.
+3. Keep the repository's root `vercel.json`; it routes `/api/*` to FastAPI and all other paths to the React frontend.
+4. Add `OPENROUTER_API_KEY` under Vercel → Project Settings → Environment Variables. Do not add it as a `VITE_*` variable.
+5. Deploy the project.
+
+No external PostgreSQL database is required for the basic upload-and-analyze demo. On Vercel, the app uses temporary SQLite storage under `/tmp`; saved syllabi and history are not guaranteed to persist between serverless instances or restarts. Uploads are limited to 4 MB. Scanned PDF pages use OpenRouter Vision OCR because Tesseract is not installed in the serverless runtime.
 
 ---
 

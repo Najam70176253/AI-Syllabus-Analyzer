@@ -16,14 +16,6 @@ export const api = axios.create({
   timeout: 120000,
 });
 
-api.interceptors.request.use((config) => {
-  const customKey = localStorage.getItem("asa_gemini_key");
-  if (customKey && customKey.trim()) {
-    config.headers["X-Gemini-Api-Key"] = customKey.trim();
-  }
-  return config;
-});
-
 export function extractErrorMessage(err: unknown): string {
   if (axios.isAxiosError(err)) {
     const detail = err.response?.data?.detail;

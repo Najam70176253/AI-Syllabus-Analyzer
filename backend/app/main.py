@@ -57,6 +57,8 @@ def create_app() -> FastAPI:
             "ai_configured": bool(settings.openrouter_api_key.strip()),
             "primary_model": settings.openrouter_primary_model,
             "fallback_model": settings.openrouter_fallback_model,
+            "max_upload_mb": settings.effective_max_upload_mb,
+            "database_backend": settings.database_backend,
         }
 
     app.include_router(api_router)

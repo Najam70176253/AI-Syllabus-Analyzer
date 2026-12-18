@@ -12,14 +12,13 @@ export function SettingsPage() {
   const { workspaceId, setWorkspaceId } = useWorkspace();
 
   const [wsInput, setWsInput] = useState(workspaceId);
-  const [apiKeyInput, setApiKeyInput] = useState(
-    () => localStorage.getItem("asa_gemini_key") || ""
-  );
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [health, setHealth] = useState<{
     status: string;
     ai_configured: boolean;
     primary_model: string;
+    max_upload_mb?: number;
+    database_backend?: string;
   } | null>(null);
 
   useEffect(() => {
@@ -30,11 +29,6 @@ export function SettingsPage() {
 
   const handleSave = () => {
     setWorkspaceId(wsInput);
-    if (apiKeyInput.trim()) {
-      localStorage.setItem("asa_gemini_key", apiKeyInput.trim());
-    } else {
-      localStorage.removeItem("asa_gemini_key");
-    }
     setSavedNotice("Settings saved.");
   };
 
@@ -96,17 +90,10 @@ export function SettingsPage() {
           </div>
         </div>
 
-        <div>
-          <label className="block text-xs font-semibold mb-1">
-            Optional Browser Gemini API Key Override (kept locally in browser only)
-          </label>
-          <input
-            type="password"
-            value={apiKeyInput}
-            onChange={(e) => setApiKeyInput(e.target.value)}
-            placeholder="Leave empty to use server .env GEMINI_API_KEY"
-            className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#101B33] px-3 py-2 text-sm"
-          />
+        <div className="rounded-lg bg-slate-50 dark:bg-[#101B33] p-3 text-sm text-slate-600 dark:text-[#B7C6DF]">
+          OpenRouter API access is managed securely on the server. Set
+          <strong> OPENROUTER_API_KEY </strong> in Vercel Project Settings → Environment Variables.
+          The key is never stored in this browser.
         </div>
 
         <button
@@ -122,7 +109,7 @@ export function SettingsPage() {
         {health ? (
           <div className="text-slate-600 dark:text-[#B7C6DF]">
             API: <strong>{health.status}</strong> • Model: <strong>{health.primary_model}</strong> •
-            Server API Key Configured: <strong>{health.ai_configured ? "Yes" : "No"}</strong>
+            Server API Key Configured: <strong>{health.ai_configured ? "Yes" : "No"}</strong> • Upload Limit: <strong>{health.max_upload_mb ?? 4} MB</strong>
           </div>
         ) : (
           <div className="text-red-500">Backend API unreachable. Start uvicorn on port 8000.</div>

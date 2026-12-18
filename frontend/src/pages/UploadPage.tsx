@@ -89,13 +89,23 @@ export function UploadPage() {
               {file ? file.name : "Click to choose a .pdf or .docx syllabus file"}
             </div>
             <div className="text-xs text-slate-500 dark:text-[#B7C6DF] mt-1">
-              Supports native text, scanned PDFs (OCR), and Urdu/English scripts up to 15 MB
+              Supports PDF/DOCX files up to 4 MB. Scanned PDF OCR uses OpenRouter Vision.
             </div>
             <input
               type="file"
               accept=".pdf,.docx"
               className="hidden"
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              onChange={(e) => {
+                const selected = e.target.files?.[0] || null;
+                if (selected && selected.size > 4 * 1024 * 1024) {
+                  setError("File is too large. Please upload a file smaller than 4 MB.");
+                  setFile(null);
+                  e.currentTarget.value = "";
+                  return;
+                }
+                setError(null);
+                setFile(selected);
+              }}
             />
           </label>
 
